@@ -1,0 +1,60 @@
+<!doctype html>
+  <html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rug Size Planner</title>
+<style>
+:root{color-scheme:light;--ink:#263129;--muted:#5c6c61;--accent:#315a45;--line:#d8e2d9;--paper:#fffefa}
+  *{box-sizing:border-box}
+body{margin:0;background:#f1f5ec;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:2rem 1rem 4rem}
+header{padding:2.5rem;border-radius:24px;background:#284c38;color:white}
+  h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:.35rem 0}
+header p{max-width:42rem;margin:.6rem 0 0;color:#e2eee4}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:700}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:1rem;margin-top:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:1.4rem}
+h2{font-size:1.2rem;margin:0 0 .5rem}
+.hint{color:var(--muted);font-size:.9rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+label{display:block;font-weight:650;margin:.5rem 0 .3rem}
+input,select{width:100%;padding:.75rem;border:1px solid #9aada0;border-radius:10px;background:white;color:var(--ink);font:inherit}
+  input:focus,select:focus{outline:3px solid #9ac7a4;outline-offset:2px}
+.result{background:#e7f0e4;border-radius:14px;padding:1rem;margin-top:1rem}
+  .number{font-size:1.8rem;font-weight:750;line-height:1.2}
+footer{color:var(--muted);font-size:.85rem;margin-top:1.2rem}
+@media(max-width:680px){.grid{grid-template-columns:1fr}header{padding:1.5rem}}
+</style></head><body><main>
+  <header><div class="eyebrow">A practical tool for rugs &amp; carpets</div><h1>Rug Size Planner</h1><p>Compare dimensions and calculate area before choosing a rug. Everything stays in your browser.</p></header>
+  <div class="grid"><section class="card" aria-labelledby="measure-title">
+  <h2 id="measure-title">1. Enter measurements</h2><p class="hint">Use the same unit for rug and room. Decimal values are welcome.</p>
+  <label for="unit">Unit</label><select id="unit"><option value="ft">Feet</option><option value="in">Inches</option><option value="cm">Centimetres</option><option value="m">Metres</option></select>
+  <div class="fields"><div><label for="length">Rug length</label><input id="length" type="number" min="0.01" step="any" value="10"></div><div><label for="width">Rug width</label><input id="width" type="number" min="0.01" step="any" value="8"></div></div>
+  <h2>2. Compare with a room <span class="hint">(optional)</span></h2>
+  <div class="fields"><div><label for="roomLength">Room length</label><input id="roomLength" type="number" min="0.01" step="any" placeholder="e.g. 14"></div><div><label for="roomWidth">Room width</label><input id="roomWidth" type="number" min="0.01" step="any" placeholder="e.g. 12"></div></div>
+  <p class="hint">The room comparison assumes the rug is centered. Measurements are estimates; check your space before ordering.</p></section>
+  <section class="card" aria-labelledby="results-title"><h2 id="results-title">3. Results</h2><div class="result" aria-live="polite" id="result">Enter dimensions to see results.</div></section></div>
+  <footer>Open-source utility for rug shoppers and makers. No measurements are sent anywhere.</footer></main>
+  <script>
+  const ids = ['unit','length','width','roomLength','roomWidth'];
+  const get = id => document.getElementById(id);
+  const factors = {ft: 0.3048, in: 0.0254, cm: 0.01, m: 1};
+  const fmt = n => new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n);
+  function update() {
+  const l=Number(get('length').value), w=Number(get('width').value), u=get('unit').value;
+  const out=get('result');
+  if (!Number.isFinite(l) || !Number.isFinite(w) || l<=0 || w<=0) { out.textContent='Enter positive rug dimensions.'; return; }
+  const area=l*w*factors[u]**2;
+  let html='<div class="number">'+fmt(area)+' m²</div><p>Rug area: '+fmt(area/0.09290304)+' ft²</p>';
+  const a=get('roomLength').value, b=get('roomWidth').value;
+  if (a || b) {
+  const rl=Number(a), rw=Number(b);
+  if (!a || !b || !Number.isFinite(rl) || !Number.isFinite(rw) || rl<=0 || rw<=0) html+='<p>Enter both positive room dimensions.</p>';
+    else if (l>rl || w>rw) html+='<p>Rug exceeds the room in this orientation.'+(w<=rl && l<=rw ? ' It may fit if rotated.' : '')+'</p>';
+      else html+='<p>Fits in this orientation. Centered clearance: '+fmt((rl-l)/2)+' '+u+' at each length end and '+fmt((rw-w)/2)+' '+u+' at each width side.</p><p>Room covered: '+fmt(100*l*w/(rl*rw))+'%</p>';
+  }
+    out.innerHTML=html;
+  }
+ids.forEach(id => get(id).addEventListener('input', update));
+update();
+</script></body></html>
